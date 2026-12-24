@@ -14,10 +14,10 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders ORDER BY sortOrder ASC, createdAtMillis DESC")
     fun observeAll(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminders WHERE showInWidget = 1 ORDER BY isCompleted ASC, sortOrder ASC, createdAtMillis DESC")
+    @Query("SELECT * FROM reminders WHERE showInWidget = 1 ORDER BY sortOrder ASC, createdAtMillis ASC")
     fun observeWidgetReminders(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminders WHERE showInWidget = 1 ORDER BY isCompleted ASC, sortOrder ASC, createdAtMillis DESC")
+    @Query("SELECT * FROM reminders WHERE showInWidget = 1 ORDER BY sortOrder ASC, createdAtMillis ASC")
     suspend fun getWidgetRemindersSnapshot(): List<ReminderEntity>
 
     @Query("SELECT * FROM reminders ORDER BY sortOrder ASC, createdAtMillis DESC")

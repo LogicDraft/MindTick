@@ -60,17 +60,17 @@ class ReminderRepositoryTest {
         assertEquals(3, ids.size)
         assertEquals(1, widgetSyncCalls)
 
-        // Toggle Task A completed -> should move below pending Task B in widget query
+        // Toggle Task A completed -> stays in stable sortOrder so widget rows do not jump unexpectedly
         val completed = repository.toggleCompleted(ids[0])
         assertTrue(completed)
         assertEquals(2, widgetSyncCalls)
 
         val widgetItems = repository.getWidgetSnapshot()
         assertEquals(2, widgetItems.size)
-        assertEquals("Task B", widgetItems[0].title)
-        assertFalse(widgetItems[0].isCompleted)
-        assertEquals("Task A", widgetItems[1].title)
-        assertTrue(widgetItems[1].isCompleted)
+        assertEquals("Task A", widgetItems[0].title)
+        assertTrue(widgetItems[0].isCompleted)
+        assertEquals("Task B", widgetItems[1].title)
+        assertFalse(widgetItems[1].isCompleted)
 
         // Reorder all items
         repository.reorder(listOf(ids[2], ids[1], ids[0]))

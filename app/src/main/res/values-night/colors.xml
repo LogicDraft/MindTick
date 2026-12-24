@@ -1,13 +1,60 @@
 <resources>
-    <color name="widget_surface">#171B26</color>
-    <color name="widget_surface_variant">#23293A</color>
-    <color name="widget_primary">#B4C5FF</color>
-    <color name="widget_on_primary">#152A7D</color>
-    <color name="widget_primary_container">#283F9A</color>
-    <color name="widget_on_primary_container">#DEE5FF</color>
-    <color name="widget_on_surface">#E4E8F2</color>
-    <color name="widget_on_surface_variant">#A9B2C7</color>
-    <color name="widget_outline">#485069</color>
+    <!-- Dark theme translucent smoky-lavender glass widget palette (matches reference screenshot) -->
+    <color name="widget_glass_start">#D92C273A</color>
+    <color name="widget_glass_center">#CC443D58</color>
+    <color name="widget_glass_end">#C47E7596</color>
+    <color name="widget_glass_stroke">#66FFFFFF</color>
+    <color name="widget_glass_sheen">#24FFFFFF</color>
+
+    <color name="widget_icon_bg_start">#C1B3EC</color>
+    <color name="widget_icon_bg_end">#9E8FD4</color>
+    <color name="widget_icon_check">#231E2E</color>
+
+    <color name="widget_header_title">#FFFFFF</color>
+    <color name="widget_header_subtitle">#DDD7EB</color>
+
+    <color name="widget_counter_pill_bg">#D4DDD7EA</color>
+    <color name="widget_counter_pill_stroke">#73FFFFFF</color>
+    <color name="widget_counter_text">#1D182A</color>
+
+    <color name="widget_progress_track">#4A1B1626</color>
+    <color name="widget_progress_start">#70F3AA</color>
+    <color name="widget_progress_end">#44DE92</color>
+    <color name="widget_ring_track">#40221C30</color>
+    <color name="widget_ring_start">#62EAA3</color>
+    <color name="widget_ring_end">#186D4F</color>
+
+    <color name="widget_text_pending">#FBF9FF</color>
+    <color name="widget_text_completed">#C4BDD3</color>
+    <color name="widget_divider">#2BFFFFFF</color>
+
+    <color name="widget_check_ring">#73EFA9</color>
+    <color name="widget_check_fill_start">#30BA72</color>
+    <color name="widget_check_fill_end">#229C5F</color>
+    <color name="widget_check_outline">#DED9EC</color>
+    <color name="widget_check_outline_fill">#14FFFFFF</color>
+
+    <color name="widget_today_pill_bg">#C8B8F4</color>
+    <color name="widget_today_pill_text">#1B1628</color>
+    <color name="widget_overdue_pill_bg">#FFB3C1</color>
+    <color name="widget_overdue_pill_text">#440B1A</color>
+    <color name="widget_date_text">#F0EBF9</color>
+    <color name="widget_date_icon">#EAE4F5</color>
+
+    <color name="widget_bottom_btn_bg">#E6DED6EE</color>
+    <color name="widget_bottom_btn_stroke">#80FFFFFF</color>
+    <color name="widget_bottom_btn_text">#1C1728</color>
+
+    <!-- Kept for existing app references -->
+    <color name="widget_surface">#2C273A</color>
+    <color name="widget_surface_variant">#3E3752</color>
+    <color name="widget_primary">#C4B5F4</color>
+    <color name="widget_on_primary">#1E182B</color>
+    <color name="widget_primary_container">#4B3F72</color>
+    <color name="widget_on_primary_container">#ECE6FC</color>
+    <color name="widget_on_surface">#FFFFFF</color>
+    <color name="widget_on_surface_variant">#D4CEE3</color>
+    <color name="widget_outline">#C8C1D9</color>
     <color name="widget_high_priority">#FF8DA1</color>
     <color name="widget_medium_priority">#FFC273</color>
     <color name="widget_low_priority">#7EDBB9</color>

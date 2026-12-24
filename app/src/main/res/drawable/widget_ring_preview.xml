@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,3.5A8.5,8.5 0,1 1,3.5 12A8.5,8.5 0,0 1,12 3.5z"
+        android:strokeColor="@color/widget_ring_track"
+        android:strokeWidth="3.2" />
+    <!-- 60% arc (3/5) clockwise from 12 o'clock -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,3.5A8.5,8.5 0,1 1,7.00 18.88"
+        android:strokeColor="@color/widget_ring_end"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+</vector>

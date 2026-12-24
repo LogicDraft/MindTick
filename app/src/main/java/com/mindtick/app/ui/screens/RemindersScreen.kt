@@ -66,7 +66,7 @@ fun RemindersScreen(
     val totalCount = allReminders.size
     val completedCount = allReminders.count { it.isCompleted }
     val widgetReminders = allReminders.filter { it.showInWidget }
-        .sortedWith(compareBy<ReminderEntity> { it.isCompleted }.thenBy { it.sortOrder })
+        .sortedBy { it.sortOrder }
 
     val filtered = remember(allReminders, selectedFilter) {
         val base = when (selectedFilter) {

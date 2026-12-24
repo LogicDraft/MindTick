@@ -103,6 +103,13 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { it[Keys.SHOW_DUE_DATES_IN_WIDGET] = show }
     }
 
+    suspend fun hasSeededSampleReminders(): Boolean =
+        context.settingsDataStore.data.first()[Keys.HAS_SEEDED_SAMPLES] ?: false
+
+    suspend fun markSampleRemindersSeeded() {
+        context.settingsDataStore.edit { it[Keys.HAS_SEEDED_SAMPLES] = true }
+    }
+
     private object Keys {
         val AI_PROVIDER = stringPreferencesKey("ai_provider")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
@@ -113,5 +120,6 @@ class SettingsRepository(private val context: Context) {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val SHOW_COMPLETED_IN_WIDGET = booleanPreferencesKey("show_completed_in_widget")
         val SHOW_DUE_DATES_IN_WIDGET = booleanPreferencesKey("show_due_dates_in_widget")
+        val HAS_SEEDED_SAMPLES = booleanPreferencesKey("has_seeded_samples")
     }
 }
