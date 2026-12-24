@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">MindTick</string>
+    <string name="share_action_label">Extract Reminders</string>
+    <string name="widget_name">MindTick Checklist</string>
+    <string name="widget_description">Interactive AI-powered reminder checklist synced with MindTick. Tap any box to mark done.</string>
+    <string name="widget_empty_title">All clear</string>
+    <string name="widget_empty_subtitle">Tap + to turn any note into reminders</string>
+    <string name="widget_add_content_desc">Add new reminders</string>
+    <string name="widget_refresh_content_desc">Refresh checklist</string>
+</resources>

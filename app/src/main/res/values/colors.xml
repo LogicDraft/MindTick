@@ -1,0 +1,15 @@
+<resources>
+    <color name="widget_surface">#F7F9FF</color>
+    <color name="widget_surface_variant">#E6ECFA</color>
+    <color name="widget_primary">#3F5AD6</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_primary_container">#DEE5FF</color>
+    <color name="widget_on_primary_container">#14297A</color>
+    <color name="widget_on_surface">#181C24</color>
+    <color name="widget_on_surface_variant">#555D70</color>
+    <color name="widget_outline">#C5CBE0</color>
+    <color name="widget_high_priority">#D93F5C</color>
+    <color name="widget_medium_priority">#D9821E</color>
+    <color name="widget_low_priority">#2E8B6E</color>
+    <color name="ic_launcher_bg">#3F5AD6</color>
+</resources>

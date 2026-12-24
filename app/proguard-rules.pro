@@ -1,0 +1,8 @@
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+-keepclassmembers class kotlinx.serialization.** { *; }
+-keep,allowobfuscation,allowshrinking interface kotlinx.serialization.KSerializer
+-keep class com.mindtick.app.data.ai.** { *; }
+-keep class com.mindtick.app.data.local.** { *; }
+-keep class com.mindtick.app.widget.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
