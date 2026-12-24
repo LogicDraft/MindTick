@@ -25,7 +25,9 @@ Paste any text, message, email, or note—MindTick automatically analyzes it and
 
 ## Download APK
 
-Grab the latest pre-built debug APK from the [Releases](../../releases) page (`MindTick-v1.0.0-debug.apk`).
+Download the pre-built, signed debug APK directly from this repository:
+- **[MindTick-v1.0.0-debug.apk](https://github.com/LogicDraft/MindTick/raw/main/releases/MindTick-v1.0.0-debug.apk)** (`19 MB`, Android 8.0+ / API 26+)
+- SHA-256: `ad11eadb1188980d62496a72010dd2cf3fecf03179cc49e66ba56313365bb120`
 
 ## Tech Stack
 
