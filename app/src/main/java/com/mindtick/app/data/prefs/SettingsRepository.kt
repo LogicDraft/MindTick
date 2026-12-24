@@ -36,6 +36,8 @@ class SettingsRepository(private val context: Context) {
             autoAnalyze = prefs[Keys.AUTO_ANALYZE] ?: true,
             themeMode = ThemeMode.fromName(prefs[Keys.THEME_MODE]),
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
+            accentColor = com.mindtick.app.data.model.AccentColor.fromName(prefs[Keys.ACCENT_COLOR]),
+            notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: false,
             showCompletedInWidget = prefs[Keys.SHOW_COMPLETED_IN_WIDGET] ?: true,
             showDueDatesInWidget = prefs[Keys.SHOW_DUE_DATES_IN_WIDGET] ?: true,
             hasGeminiKey = geminiKey.isNotBlank(),
@@ -95,6 +97,14 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
     }
 
+    suspend fun setAccentColor(accent: com.mindtick.app.data.model.AccentColor) {
+        context.settingsDataStore.edit { it[Keys.ACCENT_COLOR] = accent.name }
+    }
+
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
+    }
+
     suspend fun setShowCompletedInWidget(show: Boolean) {
         context.settingsDataStore.edit { it[Keys.SHOW_COMPLETED_IN_WIDGET] = show }
     }
@@ -118,6 +128,8 @@ class SettingsRepository(private val context: Context) {
         val AUTO_ANALYZE = booleanPreferencesKey("auto_analyze")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val ACCENT_COLOR = stringPreferencesKey("accent_color")
+        val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val SHOW_COMPLETED_IN_WIDGET = booleanPreferencesKey("show_completed_in_widget")
         val SHOW_DUE_DATES_IN_WIDGET = booleanPreferencesKey("show_due_dates_in_widget")
         val HAS_SEEDED_SAMPLES = booleanPreferencesKey("has_seeded_samples")

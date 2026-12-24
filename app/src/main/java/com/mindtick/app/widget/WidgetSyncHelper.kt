@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
@@ -23,15 +24,27 @@ object WidgetSyncHelper {
 
         val now = System.currentTimeMillis()
         glanceIds.forEach { glanceId ->
-            runCatching {
-                updateAppWidgetState(appContext, glanceId) { prefs ->
-                    prefs[SYNC_TIMESTAMP_KEY] = now
-                }
-            }
+            updateWidgetStateAndRefresh(appContext, glanceId, now)
         }
 
+        // Fallback refresh in case a session was created mid-sync
         runCatching {
             MindTickWidget().updateAll(appContext)
+        }
+    }
+
+    suspend fun updateWidgetStateAndRefresh(
+        context: Context,
+        glanceId: GlanceId,
+        timestamp: Long = System.currentTimeMillis()
+    ) {
+        runCatching {
+            updateAppWidgetState(context.applicationContext, glanceId) { prefs ->
+                prefs[SYNC_TIMESTAMP_KEY] = timestamp
+            }
+        }
+        runCatching {
+            MindTickWidget().update(context.applicationContext, glanceId)
         }
     }
 

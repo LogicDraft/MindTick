@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.state.updateAppWidgetState
 import com.mindtick.app.data.local.MindTickDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,10 +19,11 @@ class ToggleReminderAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters
     ) {
+        val appContext = context.applicationContext
         val reminderId = parameters[WidgetActionKeys.REMINDER_ID] ?: return
-        withContext(Dispatchers.IO) {
-            val dao = MindTickDatabase.getInstance(context.applicationContext).reminderDao()
-            val existing = dao.getById(reminderId) ?: return@withContext
+        val toggled = withContext(Dispatchers.IO) {
+            val dao = MindTickDatabase.getInstance(appContext).reminderDao()
+            val existing = dao.getById(reminderId) ?: return@withContext false
             val newCompleted = !existing.isCompleted
             val now = System.currentTimeMillis()
             dao.setCompleted(
@@ -29,9 +31,18 @@ class ToggleReminderAction : ActionCallback {
                 completed = newCompleted,
                 completedAt = if (newCompleted) now else null,
                 updatedAt = now
-            )
+            ) > 0
         }
-        WidgetSyncHelper.syncAllWidgets(context.applicationContext)
+
+        if (toggled) {
+            val now = System.currentTimeMillis()
+            runCatching {
+                updateAppWidgetState(appContext, glanceId) { prefs ->
+                    prefs[WidgetSyncHelper.SYNC_TIMESTAMP_KEY] = now
+                }
+            }
+            WidgetSyncHelper.syncAllWidgets(appContext)
+        }
     }
 }
 

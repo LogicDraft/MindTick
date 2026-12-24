@@ -35,7 +35,8 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             MindTickTheme(
                 themeMode = settings.themeMode,
-                dynamicColor = settings.dynamicColor
+                dynamicColor = settings.dynamicColor,
+                accentColor = settings.accentColor
             ) {
                 MindTickApp(viewModel = viewModel)
             }

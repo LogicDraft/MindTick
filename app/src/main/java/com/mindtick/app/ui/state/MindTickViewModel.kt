@@ -39,8 +39,8 @@ enum class MindTickTab(val label: String) {
 enum class ReminderFilter(val label: String) {
     ALL("All"),
     PENDING("Pending"),
-    COMPLETED("Done"),
-    HIGH("High"),
+    COMPLETED("Completed"),
+    HIGH("High Priority"),
     WIDGET("On Widget")
 }
 
@@ -472,6 +472,14 @@ class MindTickViewModel(
 
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setDynamicColor(enabled) }
+    }
+
+    fun setAccentColor(accent: com.mindtick.app.data.model.AccentColor) {
+        viewModelScope.launch { settingsRepository.setAccentColor(accent) }
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setNotificationsEnabled(enabled) }
     }
 
     fun setShowCompletedInWidget(show: Boolean) {

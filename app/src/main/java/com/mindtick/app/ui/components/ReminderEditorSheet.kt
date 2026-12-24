@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -40,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.mindtick.app.R
 import com.mindtick.app.data.model.ReminderPriority
 import com.mindtick.app.ui.theme.LocalSemanticColors
 import com.mindtick.app.util.DateFormatter
@@ -88,20 +86,20 @@ fun ReminderEditorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
                 text = initial.sheetTitle,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -112,7 +110,7 @@ fun ReminderEditorSheet(
                 placeholder = { Text("e.g., Call the dentist") },
                 singleLine = false,
                 maxLines = 3,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -120,14 +118,13 @@ fun ReminderEditorSheet(
                 value = notes,
                 onValueChange = { notes = it },
                 label = { Text("Notes (optional)") },
-                placeholder = { Text("Add extra details or context") },
+                placeholder = { Text("Add extra details") },
                 singleLine = false,
                 maxLines = 3,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Priority chips
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "Priority",
@@ -143,16 +140,15 @@ fun ReminderEditorSheet(
                             onClick = { priority = option },
                             label = { Text(option.label) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = color.copy(alpha = 0.18f),
+                                selectedContainerColor = color.copy(alpha = 0.14f),
                                 selectedLabelColor = color
                             ),
-                            shape = RoundedCornerShape(50)
+                            shape = RoundedCornerShape(12.dp)
                         )
                     }
                 }
             }
 
-            // Due Date & Time controls
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -160,15 +156,15 @@ fun ReminderEditorSheet(
             ) {
                 OutlinedButton(
                     onClick = { showDatePicker = true },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.CalendarMonth,
+                        painter = painterResource(R.drawable.ic_mt_calendar),
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                     Text(formattedDue ?: "Set due date & time")
                 }
 
@@ -178,14 +174,14 @@ fun ReminderEditorSheet(
                         dueLabel = null
                     }) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear due date"
+                            painter = painterResource(R.drawable.ic_mt_close),
+                            contentDescription = "Clear due date",
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
 
-            // Home Screen Widget toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -193,12 +189,12 @@ fun ReminderEditorSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Show on home screen widget",
+                        text = "Show on home widget",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Syncs immediately with your launcher checklist",
+                        text = "Synced immediately on save",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -209,7 +205,7 @@ fun ReminderEditorSheet(
                 )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -217,7 +213,7 @@ fun ReminderEditorSheet(
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Cancel")
@@ -234,7 +230,7 @@ fun ReminderEditorSheet(
                         )
                     },
                     enabled = title.trim().isNotEmpty(),
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Save")
@@ -290,7 +286,13 @@ fun ReminderEditorSheet(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            icon = { Icon(Icons.Rounded.Schedule, contentDescription = null) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_mt_schedule),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+            },
             title = { Text("Select time") },
             text = { TimePicker(state = timeState) },
             confirmButton = {

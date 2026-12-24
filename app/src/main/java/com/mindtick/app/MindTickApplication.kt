@@ -17,9 +17,14 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 class AppContainer(application: Application) {
+    private val sharedHttpClient = com.mindtick.app.data.ai.GeminiReminderService.defaultHttpClient()
     val database: MindTickDatabase = MindTickDatabase.getInstance(application)
     val settingsRepository: SettingsRepository = SettingsRepository(application)
-    val extractionCoordinator: ReminderExtractionCoordinator = ReminderExtractionCoordinator(settingsRepository)
+    val extractionCoordinator: ReminderExtractionCoordinator = ReminderExtractionCoordinator(
+        settingsRepository = settingsRepository,
+        geminiService = com.mindtick.app.data.ai.GeminiReminderService(sharedHttpClient),
+        openAiService = com.mindtick.app.data.ai.OpenAiReminderService(sharedHttpClient)
+    )
     val reminderRepository: ReminderRepository = ReminderRepository(application, database)
 }
 

@@ -17,34 +17,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mindtick.app.R
 import com.mindtick.app.data.model.ReminderPriority
 import com.mindtick.app.ui.theme.LocalSemanticColors
 import com.mindtick.app.util.DateFormatter
@@ -76,13 +74,15 @@ fun ReminderItemCard(
     val isOverdue = DateFormatter.isOverdue(dueAtMillis, isChecked && strikeThroughWhenChecked)
     val isVisuallyMuted = if (strikeThroughWhenChecked) isChecked else !isChecked
 
-    val containerColor by animateColorAsState(
-        targetValue = if (isVisuallyMuted) {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    val checkBg by animateColorAsState(
+        targetValue = when {
+            isChecked && strikeThroughWhenChecked -> semanticColors.success
+            isChecked -> MaterialTheme.colorScheme.primary
+            else -> Color.Transparent
         },
-        label = "card_bg"
+        label = "check_bg"
     )
     val checkScale by animateFloatAsState(
         targetValue = if (isChecked) 1f else 0.94f,
@@ -93,204 +93,269 @@ fun ReminderItemCard(
         label = "check_scale"
     )
     val contentAlpha by animateFloatAsState(
-        targetValue = if (isVisuallyMuted) 0.6f else 1f,
+        targetValue = if (isVisuallyMuted) 0.54f else 1f,
         label = "content_alpha"
     )
 
-    Card(
+    val outlineColor = when {
+        isChecked && strikeThroughWhenChecked -> semanticColors.success
+        isChecked -> MaterialTheme.colorScheme.primary
+        priority == ReminderPriority.HIGH -> semanticColors.highPriority
+        priority == ReminderPriority.LOW -> MaterialTheme.colorScheme.outline
+        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.85f)
+    }
+
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onEdit),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isVisuallyMuted) 0.dp else 1.dp)
+            .clickable(onClick = onEdit)
+            .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Row(
+        // Clean circular checkbox (Todoist / Things 3 style)
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.Top
+                .padding(top = 1.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .clickable {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggleCheck()
+                },
+            contentAlignment = Alignment.Center
         ) {
-            // Animated rounded Material 3 checkbox
             Box(
                 modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(28.dp)
+                    .size(22.dp)
                     .scale(checkScale)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(
-                        if (isChecked) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceContainerLow
-                    )
+                    .clip(CircleShape)
+                    .background(checkBg)
                     .border(
-                        width = 2.dp,
-                        color = if (isChecked) MaterialTheme.colorScheme.primary
-                        else semanticColors.priorityColor(priority).copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(9.dp)
-                    )
-                    .clickable {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onToggleCheck()
-                    },
+                        width = if (isChecked) 0.dp else 1.7.dp,
+                        color = outlineColor,
+                        shape = CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 if (isChecked) {
                     Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = "Completed",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(18.dp)
+                        painter = painterResource(R.drawable.ic_mt_check),
+                        contentDescription = "Checked",
+                        tint = Color.White,
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .alpha(contentAlpha)
-            ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .alpha(contentAlpha)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (isChecked && strikeThroughWhenChecked) TextDecoration.LineThrough else TextDecoration.None,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (notes.isNotBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (isChecked && strikeThroughWhenChecked) TextDecoration.LineThrough else TextDecoration.None,
-                    maxLines = 3,
+                    text = notes,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+            }
 
-                if (notes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = notes,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
+            val showMeta = !dueBadge.isNullOrBlank() || priority == ReminderPriority.HIGH || priority == ReminderPriority.LOW || (showInWidget && onToggleWidget != null && !strikeThroughWhenChecked)
+            if (showMeta) {
+                Spacer(modifier = Modifier.height(5.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PriorityBadge(priority = priority, compact = true)
-
                     if (!dueBadge.isNullOrBlank()) {
                         Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(
-                                    if (isOverdue) {
-                                        MaterialTheme.colorScheme.errorContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f)
-                                    }
-                                )
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Schedule,
+                                painter = painterResource(R.drawable.ic_mt_schedule),
                                 contentDescription = null,
-                                modifier = Modifier.size(12.dp),
+                                modifier = Modifier.size(13.dp),
                                 tint = if (isOverdue) {
-                                    MaterialTheme.colorScheme.onErrorContainer
+                                    MaterialTheme.colorScheme.error
                                 } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                                 }
                             )
                             Text(
                                 text = dueBadge,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isOverdue) {
-                                    MaterialTheme.colorScheme.onErrorContainer
+                                    MaterialTheme.colorScheme.error
                                 } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 maxLines = 1
                             )
                         }
                     }
+
+                    if (priority == ReminderPriority.HIGH || priority == ReminderPriority.LOW) {
+                        PriorityBadge(priority = priority, compact = true)
+                    }
                 }
             }
+        }
 
-            // Action icons column
-            if (showReorderControls) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onMoveUp?.invoke()
-                        },
-                        enabled = canMoveUp,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowUpward,
-                            contentDescription = "Move up",
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onMoveDown?.invoke()
-                        },
-                        enabled = canMoveDown,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowDownward,
-                            contentDescription = "Move down",
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+        // Right controls: reorder arrows OR subtle pin dot + intuitive overflow menu
+        if (showReorderControls) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onMoveUp?.invoke()
+                    },
+                    enabled = canMoveUp,
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_mt_arrow_up),
+                        contentDescription = "Move up",
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (onToggleWidget != null) {
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onToggleWidget()
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onMoveDown?.invoke()
+                    },
+                    enabled = canMoveDown,
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_mt_arrow_down),
+                        contentDescription = "Move down",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onToggleWidget != null && showInWidget) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_mt_pin),
+                        contentDescription = "Pinned to widget",
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+                        modifier = Modifier
+                            .padding(end = 2.dp)
+                            .size(14.dp)
+                    )
+                }
+                Box {
+                    IconButton(
+                        onClick = { menuExpanded = true },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_mt_more_vert),
+                            contentDescription = "More actions",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Edit") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_mt_edit),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             },
-                            modifier = Modifier.size(34.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (showInWidget) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
-                                contentDescription = if (showInWidget) "Pinned to widget" else "Pin to widget",
-                                tint = if (showInWidget) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(18.dp)
+                            onClick = {
+                                menuExpanded = false
+                                onEdit()
+                            }
+                        )
+                        if (onToggleWidget != null) {
+                            DropdownMenuItem(
+                                text = { Text(if (showInWidget) "Remove from widget" else "Pin to widget") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (showInWidget) R.drawable.ic_mt_pin_outline else R.drawable.ic_mt_pin
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onToggleWidget()
+                                }
                             )
                         }
-                    }
-                    IconButton(
-                        onClick = onEdit,
-                        modifier = Modifier.size(34.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Edit reminder",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = onDelete,
-                        modifier = Modifier.size(34.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DeleteOutline,
-                            contentDescription = "Delete reminder",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
+                        if (canMoveUp && onMoveUp != null) {
+                            DropdownMenuItem(
+                                text = { Text("Move up") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_mt_arrow_up),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onMoveUp()
+                                }
+                            )
+                        }
+                        if (canMoveDown && onMoveDown != null) {
+                            DropdownMenuItem(
+                                text = { Text("Move down") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_mt_arrow_down),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onMoveDown()
+                                }
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_mt_delete),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onDelete()
+                            }
                         )
                     }
                 }

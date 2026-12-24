@@ -26,8 +26,15 @@ Paste any text, message, email, or note—MindTick automatically analyzes it and
 ## Download APK
 
 Download the latest pre-built, signed debug APK directly from this repository:
-- **[MindTick-v1.1.0-debug.apk](https://github.com/LogicDraft/MindTick/raw/main/releases/MindTick-v1.1.0-debug.apk)** (`19 MB`, Android 8.0+ / API 26+)
-- SHA-256: `81ce139404ece0be167382697a5cc9b34740b9b8adb89414ba20e9f81e8a2986`
+- **[MindTick-v1.2.0-debug.apk](https://github.com/LogicDraft/MindTick/raw/main/releases/MindTick-v1.2.0-debug.apk)** (`13 MB` — 32% smaller than v1.1.0, Android 8.0+ / API 26+)
+- SHA-256: `50885d77e5765d45b525b26d7da59f5c62e1c27ea7def13f71267ca7c8b9ed62`
+
+### Highlights in v1.2.0
+- Complete Material 3 Expressive UI/UX redesign inspired by Google Keep, Todoist, Things 3, and Google Calendar.
+- **Floating Pill Bottom Navigation Bar** with animated capsule indicator and pending badge.
+- Selectable accent color swatches (Indigo, Teal, Cobalt, Plum, Coral) + Android 12+ Material You Dynamic Color.
+- Fixed widget checkbox toggle bug with zero-idle one-shot `produceState(syncVersion)` sync.
+- Lightweight & battery-friendly: zero background services, `updatePeriodMillis="0"`, shared compact OkHttp connection pool, and custom vector icons replacing `material-icons-extended`.
 
 ## Tech Stack
 

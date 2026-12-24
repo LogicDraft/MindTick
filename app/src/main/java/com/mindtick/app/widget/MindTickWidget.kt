@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +52,7 @@ import com.mindtick.app.MainActivity
 import com.mindtick.app.R
 import com.mindtick.app.data.local.MindTickDatabase
 import com.mindtick.app.data.local.ReminderEntity
+import com.mindtick.app.data.model.AppSettings
 import com.mindtick.app.data.prefs.SettingsRepository
 import com.mindtick.app.util.DateFormatter
 import kotlinx.coroutines.Dispatchers
@@ -68,37 +72,51 @@ class MindTickWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appContext = context.applicationContext
+        val db = MindTickDatabase.getInstance(appContext)
+        val settingsRepo = SettingsRepository(appContext)
 
-        val snapshot = withContext(Dispatchers.IO) {
-            val db = MindTickDatabase.getInstance(appContext)
-            val settings = SettingsRepository(appContext).getSnapshot()
-            val reminders = db.reminderDao().getWidgetRemindersSnapshot()
-            WidgetDataSnapshot(
-                reminders = reminders,
-                showCompleted = settings.showCompletedInWidget,
-                showDueDates = settings.showDueDatesInWidget
+        val initialSnapshot = withContext(Dispatchers.IO) {
+            WidgetSnapshot(
+                reminders = db.reminderDao().getWidgetRemindersSnapshot(),
+                settings = settingsRepo.getSnapshot()
             )
         }
 
-        val totalCount = snapshot.reminders.size
-        val completedCount = snapshot.reminders.count { it.isCompleted }
-        val progress = if (totalCount == 0) 0f else completedCount.toFloat() / totalCount.toFloat()
-
-        // Pre-render crisp anti-aliased progress ring & horizontal gradient bar once per update
-        val ringBitmap = WidgetBitmapRenderer.renderCircularProgressRing(appContext, progress)
-        val barBitmap = WidgetBitmapRenderer.renderGradientProgressBar(appContext, progress)
-
         provideContent {
-            // Read sync timestamp so Glance always tracks state invalidations
+            // Re-run a single lightweight one-shot Room query whenever syncVersion changes
+            // (triggered by checkbox tap or app edit). Leaves ZERO lingering background
+            // observers running between interactions for minimal battery usage.
             val prefs = currentState<Preferences>()
-            @Suppress("UNUSED_VARIABLE")
             val syncVersion = prefs[WidgetSyncHelper.SYNC_TIMESTAMP_KEY] ?: 0L
+
+            val snapshot by produceState(initialValue = initialSnapshot, key1 = syncVersion) {
+                if (syncVersion != 0L) {
+                    value = withContext(Dispatchers.IO) {
+                        WidgetSnapshot(
+                            reminders = db.reminderDao().getWidgetRemindersSnapshot(),
+                            settings = settingsRepo.getSnapshot()
+                        )
+                    }
+                }
+            }
+
+            val totalCount = snapshot.reminders.size
+            val completedCount = snapshot.reminders.count { it.isCompleted }
+            val progress = if (totalCount == 0) 0f else completedCount.toFloat() / totalCount.toFloat()
+
+            val uiMode = appContext.resources.configuration.uiMode
+            val ringBitmap = remember(progress, uiMode, syncVersion) {
+                WidgetBitmapRenderer.renderCircularProgressRing(appContext, progress)
+            }
+            val barBitmap = remember(progress, uiMode, syncVersion) {
+                WidgetBitmapRenderer.renderGradientProgressBar(appContext, progress)
+            }
 
             GlassRemindersWidgetContent(
                 context = appContext,
                 allReminders = snapshot.reminders,
-                showCompleted = snapshot.showCompleted,
-                showDueDates = snapshot.showDueDates,
+                showCompleted = snapshot.settings.showCompletedInWidget,
+                showDueDates = snapshot.settings.showDueDatesInWidget,
                 totalCount = totalCount,
                 completedCount = completedCount,
                 ringBitmap = ringBitmap,
@@ -107,10 +125,9 @@ class MindTickWidget : GlanceAppWidget() {
         }
     }
 
-    private data class WidgetDataSnapshot(
+    private data class WidgetSnapshot(
         val reminders: List<ReminderEntity>,
-        val showCompleted: Boolean,
-        val showDueDates: Boolean
+        val settings: AppSettings
     )
 
     @Composable
@@ -161,54 +178,59 @@ class MindTickWidget : GlanceAppWidget() {
             ) {
                 // Header: Rounded-square icon + Title/Subtitle + Frosted counter pill w/ circular ring
                 Row(
-                    modifier = GlanceModifier
-                        .fillMaxWidth()
-                        .clickable(actionStartActivity(openRemindersIntent)),
+                    modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
+                    Row(
                         modifier = GlanceModifier
-                            .size(if (isCompactHeight) 36.dp else 42.dp)
-                            .background(ImageProvider(R.drawable.widget_app_icon_bg)),
-                        contentAlignment = Alignment.Center
+                            .defaultWeight()
+                            .clickable(actionStartActivity(openRemindersIntent)),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(
-                            provider = ImageProvider(R.drawable.ic_widget_app_check),
-                            contentDescription = null,
-                            modifier = GlanceModifier.size(if (isCompactHeight) 20.dp else 24.dp)
-                        )
-                    }
-
-                    Spacer(modifier = GlanceModifier.width(if (isCompactWidth) 10.dp else 12.dp))
-
-                    Column(modifier = GlanceModifier.defaultWeight()) {
-                        Text(
-                            text = "My Reminders",
-                            maxLines = 1,
-                            style = TextStyle(
-                                color = ColorProvider(R.color.widget_header_title),
-                                fontSize = if (isCompactWidth) 15.sp else 17.sp,
-                                fontWeight = FontWeight.Bold
+                        Box(
+                            modifier = GlanceModifier
+                                .size(if (isCompactHeight) 36.dp else 42.dp)
+                                .background(ImageProvider(R.drawable.widget_app_icon_bg)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                provider = ImageProvider(R.drawable.ic_widget_app_check),
+                                contentDescription = null,
+                                modifier = GlanceModifier.size(if (isCompactHeight) 20.dp else 24.dp)
                             )
-                        )
-                        if (!isCompactHeight) {
-                            Spacer(modifier = GlanceModifier.height(1.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "Stay on track",
-                                    maxLines = 1,
-                                    style = TextStyle(
-                                        color = ColorProvider(R.color.widget_header_subtitle),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Normal
+                        }
+
+                        Spacer(modifier = GlanceModifier.width(if (isCompactWidth) 10.dp else 12.dp))
+
+                        Column(modifier = GlanceModifier.defaultWeight()) {
+                            Text(
+                                text = "My Reminders",
+                                maxLines = 1,
+                                style = TextStyle(
+                                    color = ColorProvider(R.color.widget_header_title),
+                                    fontSize = if (isCompactWidth) 15.sp else 17.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            if (!isCompactHeight) {
+                                Spacer(modifier = GlanceModifier.height(1.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = "Stay on track",
+                                        maxLines = 1,
+                                        style = TextStyle(
+                                            color = ColorProvider(R.color.widget_header_subtitle),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Normal
+                                        )
                                     )
-                                )
-                                Spacer(modifier = GlanceModifier.width(4.dp))
-                                Image(
-                                    provider = ImageProvider(R.drawable.ic_widget_sparkle_gold),
-                                    contentDescription = null,
-                                    modifier = GlanceModifier.size(13.dp)
-                                )
+                                    Spacer(modifier = GlanceModifier.width(4.dp))
+                                    Image(
+                                        provider = ImageProvider(R.drawable.ic_widget_sparkle_gold),
+                                        contentDescription = null,
+                                        modifier = GlanceModifier.size(13.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -362,28 +384,33 @@ class MindTickWidget : GlanceAppWidget() {
             null
         }
 
+        val toggleAction = actionRunCallback<ToggleReminderAction>(
+            actionParametersOf(WidgetActionKeys.REMINDER_ID to reminder.id)
+        )
+
         Column(modifier = GlanceModifier.fillMaxWidth()) {
             Row(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .clickable(
-                        actionRunCallback<ToggleReminderAction>(
-                            actionParametersOf(WidgetActionKeys.REMINDER_ID to reminder.id)
-                        )
-                    )
+                    .clickable(toggleAction)
                     .padding(vertical = rowVerticalPad, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    provider = ImageProvider(
-                        if (isCompleted) R.drawable.widget_circle_checked
-                        else R.drawable.widget_circle_unchecked
-                    ),
-                    contentDescription = if (isCompleted) "Mark pending" else "Mark completed",
-                    modifier = GlanceModifier.size(24.dp)
-                )
+                Box(
+                    modifier = GlanceModifier.size(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        provider = ImageProvider(
+                            if (isCompleted) R.drawable.widget_circle_checked
+                            else R.drawable.widget_circle_unchecked
+                        ),
+                        contentDescription = if (isCompleted) "Mark pending" else "Mark completed",
+                        modifier = GlanceModifier.size(23.dp)
+                    )
+                }
 
-                Spacer(modifier = GlanceModifier.width(12.dp))
+                Spacer(modifier = GlanceModifier.width(8.dp))
 
                 Text(
                     text = reminder.title,
